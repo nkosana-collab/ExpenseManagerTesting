@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v8.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v8.0": {
+      "ExpenseManager.Core/1.0.0": {
+        "runtime": {
+          "ExpenseManager.Core.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "ExpenseManager.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "JHZoAbYpMJU=",
+  "success": true,
+  "projectFilePath": "/home/prince/Desktop/ExpenseManagerTesting/src/ExpenseManager.Core/ExpenseManager.Core.csproj",
+  "expectedPackageFiles": [
+    "/home/prince/.nuget/packages/microsoft.netcore.app.ref/8.0.34/microsoft.netcore.app.ref.8.0.34.nupkg.sha512",
+    "/home/prince/.nuget/packages/microsoft.aspnetcore.app.ref/8.0.34/microsoft.aspnetcore.app.ref.8.0.34.nupkg.sha512"
+  ],
+  "logs": []
+}
