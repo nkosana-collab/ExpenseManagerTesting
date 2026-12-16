@@ -30,7 +30,7 @@ public class ExpenseServiceTests
     }
 
     [Test]
-    public void Valid_AmountSplit_succeeds()
+    public void Valid_AmountSplit_SplitsEqually()
     {
         // Arrange:
         decimal amount = 90.00m;
@@ -46,5 +46,26 @@ public class ExpenseServiceTests
             Assert.That(share, Is.EqualTo(expected));
         }
 
+    }
+
+
+
+    [Test]
+    public void ExtraCents_GoToFirstPeople_OneEach()
+    {
+        // Arrange:
+        decimal amount = 100.00m;
+        int people = 3;
+        decimal ExpectedBalance1 = 33.34m;
+        decimal ExpectedBalance2 = 33.33m;
+        decimal ExpectedBalance3 = 33.33m;
+
+        // Act:
+        var OutcomeShares = CostSplitter.Split(amount, people);
+
+        // Assert:
+        Assert.That(OutcomeShares[0], Is.EqualTo(ExpectedBalance1));
+        Assert.That(OutcomeShares[1], Is.EqualTo(ExpectedBalance2));
+        Assert.That(OutcomeShares[2], Is.EqualTo(ExpectedBalance3));
     }
 }
