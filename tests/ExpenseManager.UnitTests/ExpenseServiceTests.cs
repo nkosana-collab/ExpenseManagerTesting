@@ -68,4 +68,15 @@ public class ExpenseServiceTests
         Assert.That(OutcomeShares[1], Is.EqualTo(ExpectedBalance2));
         Assert.That(OutcomeShares[2], Is.EqualTo(ExpectedBalance3));
     }
+
+
+    [TestCase(0, 100.00)]
+    [TestCase(4, 0)]
+    [TestCase(3, -1)]
+    public void Invalid_Inputs_fails(int people, decimal amount)
+    {
+      
+        // Act & Assert:
+        Assert.Throws<ArgumentOutOfRangeException>(() => CostSplitter.Split(amount, people));
+    }
 }
