@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ExpenseManager.UnitTests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d1b5fde64fcb1d540406f114585a40bc073752e1")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+782298d73c9648ebc576568f8184db711631f13f")]
 [assembly: System.Reflection.AssemblyProductAttribute("ExpenseManager.UnitTests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ExpenseManager.UnitTests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

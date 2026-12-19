@@ -17,6 +17,246 @@ public class ExpenseServiceTests
     [SetUp]
     public void SetUp() => _service = new ExpenseService(new InMemoryExpenseRepository(), new FixedClock());
 
+
+    [Test]
+    public void SpecifYearExpenseReapotCountsThatYearOnly()
+    {
+        // Arrange: 
+        Expense expense2025 = _service.Submit("Uniform", 100.00m, Category.Office, new DateOnly(2025, 6, 1));
+        Expense expense2026_1 = _service.Submit("Painting", 250.10m, Category.Training, new DateOnly(2026, 6, 13));
+        Expense expense2026_2 = _service.Submit("Agency", 50.00m, Category.Travel, new DateOnly(2026, 6, 11));
+
+        InMemoryExpenseRepository  inMemoryExpenseRepository = new InMemoryExpenseRepository();
+        inMemoryExpenseRepository.Add(expense2025);
+        inMemoryExpenseRepository.Add(expense2026_1);
+        inMemoryExpenseRepository.Add(expense2026_2);
+
+        ReportService reportService = new ReportService(inMemoryExpenseRepository);
+
+        // Act:
+        var Total = reportService.MonthlyTotal(2026, 6);
+
+        // Assert:
+        Assert.That(Total, Is.EqualTo(300.10m));
+        Assert.That(reportService.MonthlyTotal(2025, 6), Is.EqualTo(100.00m));
+    }
+
+
+    [Test]
+    public void RejectedExpenseNotCountedInMonthlyTotal()
+    {
+        // Arrange:
+        Expense expense1 = _service.Submit("Conflakes", 35.99m, Category.Meals, new DateOnly(2026, 6, 10));
+        Expense expense2 = _service.Submit("Pap", 50.00m, Category.Meals, new DateOnly(2026, 6, 2));
+
+        _service.Reject(expense1.Id, Role.Manager);
+
+        InMemoryExpenseRepository inMemoryExpenseRepository = new InMemoryExpenseRepository();
+        inMemoryExpenseRepository.Add(expense1);
+        inMemoryExpenseRepository.Add(expense2);
+
+        ReportService reportService = new ReportService(inMemoryExpenseRepository);
+
+        // Act:
+        var Total = reportService.MonthlyTotal(2026, 6);
+
+        // Assert:
+        Assert.That(Total, Is.EqualTo(50.00m));
+    }
+
+
+    [Test]
+    public void AverageMidpointsRoundAwayFromZero()
+    {
+        // Arrange:
+        Expense expense1 = _service.Submit("Shoes", 10.00m, Category.Training, new DateOnly(2026, 5, 2));
+        Expense expense2 = _service.Submit("Screens", 10.01m, Category.Office, new DateOnly(2026, 5, 5));
+
+        InMemoryExpenseRepository inMemoryExpenseRepository = new InMemoryExpenseRepository();
+        inMemoryExpenseRepository.Add(expense1);
+        inMemoryExpenseRepository.Add(expense2);
+
+        ReportService reportService = new ReportService(inMemoryExpenseRepository);
+
+        // Act:
+        var Average = reportService.MonthlyAverage(2026, 5);
+
+        // Assert:
+        Assert.That(Average, Is.EqualTo(10.01m));
+    }
+
+
+    [Test]
+    public void NoExpenseInMonthTotalZero()
+    {
+        // Arrange:
+        Expense expense = _service.Submit("Life", 27000.99m, Category.Software, new DateOnly(2026, 2, 5));
+        InMemoryExpenseRepository inMemoryExpenseRepository = new InMemoryExpenseRepository();
+        ReportService reportService = new ReportService(inMemoryExpenseRepository);
+
+        // Act:
+        var Total = reportService.MonthlyTotal(2026, 3);
+
+        // Assert:
+        Assert.That(Total, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void NoExpenseInMonthAveragesZero()
+    {
+        // Arrange:
+        Expense expense = _service.Submit("Chaser", 33.02m, Category.Software, new DateOnly(2025, 7, 23));
+        InMemoryExpenseRepository inMemoryExpenseRepository = new InMemoryExpenseRepository();
+        ReportService reportService = new ReportService(inMemoryExpenseRepository);
+
+        // Act:
+        var Average = reportService.MonthlyAverage(2025, 4);
+
+        // Assert
+        Assert.That(Average, Is.EqualTo(0));
+    }
+
+
+    [Test]
+    public void NoExpenseReturnsEmptyCategoryList()
+    {
+        // Arrange:
+        Expense expense = _service.Submit("Cups", 150.00m, Category.Meals, new DateOnly(2026, 4, 7));
+        InMemoryExpenseRepository inMemoryExpenseRepository = new InMemoryExpenseRepository();
+        ReportService reportService = new ReportService(inMemoryExpenseRepository);
+
+        // Act:
+        var CategoryList = reportService.TotalsByCategory(2026, 6);
+
+        // Assert:
+        Assert.That(CategoryList, Is.Empty);
+    }
+
+
+    [Test]
+    public void HighestCategoryTotalListedFirst()
+    {
+        // Arrange:
+        Expense expense1 = _service.Submit("Golf Ball", 205.01m, Category.Software, new DateOnly(2026, 2, 3));
+        Expense expense2 = _service.Submit("Jacket", 150.99m, Category.Office, new DateOnly(2026, 2, 18));
+        Expense expense3 = _service.Submit("Lunch", 29.99m, Category.Meals, new DateOnly(2026, 2, 1));
+
+        InMemoryExpenseRepository inMemoryExpenseRepository = new InMemoryExpenseRepository();
+        inMemoryExpenseRepository.Add(expense2);
+        inMemoryExpenseRepository.Add(expense1);
+        inMemoryExpenseRepository.Add(expense3);
+
+        ReportService reportService = new ReportService(inMemoryExpenseRepository);
+
+        // Act:
+        var CategoryList = reportService.TotalsByCategory(2026, 2);
+        CategoryTotal categoryTotal = CategoryList[0];
+
+        // Assert:
+        Assert.That(categoryTotal.Category, Is.EqualTo(Category.Software));
+        Assert.That(categoryTotal.Total, Is.EqualTo(205.01m));
+    }
+
+    [Test]
+    public void SpendingBelow80PercentOfLimitIsOk()
+    {
+        // Arrange:
+        Expense expense = _service.Submit("Grocery", 67.22m, Category.Meals, new DateOnly(2026, 4, 1));
+        InMemoryExpenseRepository inMemoryExpenseRepository = new InMemoryExpenseRepository();
+        inMemoryExpenseRepository.Add(expense);
+
+        ReportService reportService = new ReportService(inMemoryExpenseRepository);
+
+        // Act:
+        var Status = reportService.CheckBudget(Category.Meals, 100.00m, 2026, 4);
+
+        // Assert:
+        Assert.That(Status, Is.EqualTo(BudgetStatus.Ok));
+    }
+
+    [Test]
+    public void Spending80To100PercentOfLimitsReturnsWarning()
+    {
+        // Arrange:
+        Expense expense = _service.Submit("Milk", 200.00m, Category.Meals, new DateOnly(2026, 2, 14));
+        InMemoryExpenseRepository inMemoryExpenseRepository = new InMemoryExpenseRepository();
+        inMemoryExpenseRepository.Add(expense);
+
+        ReportService reportService = new ReportService(inMemoryExpenseRepository);
+
+        // Act:
+        var Status1 = reportService.CheckBudget(Category.Meals, 250.00m, 2026, 2);
+        var Status2 = reportService.CheckBudget(Category.Meals, 225.99m, 2026, 2);
+        var Status3 = reportService.CheckBudget(Category.Meals, 200.00m, 2026, 2);
+
+        // Assert:
+        Assert.That(Status1, Is.EqualTo(BudgetStatus.Warning));
+        Assert.That(Status2, Is.EqualTo(BudgetStatus.Warning));
+        Assert.That(Status3, Is.EqualTo(BudgetStatus.Warning));
+    }
+
+
+    [Test]
+    public void SpendingAbove100PercentExceedsLimity()
+    {
+        // Arrange:
+        Expense expense = _service.Submit("Blankets", 451.00m, Category.Software, new DateOnly(2025, 12, 10));
+        InMemoryExpenseRepository inMemoryExpenseRepository = new InMemoryExpenseRepository();
+        inMemoryExpenseRepository.Add(expense);
+
+        ReportService reportService = new ReportService(inMemoryExpenseRepository);
+
+        // Act:
+        var Status = reportService.CheckBudget(Category.Software, 450.00m, 2025, 12);
+
+        // Assert:
+        Assert.That(Status, Is.EqualTo(BudgetStatus.Exceeded));
+    }
+
+
+    [Test]
+    public void LimitOfZeroAndBelowIsRejected()
+    {
+        // Arrange:
+        Expense expense = _service.Submit("Cheese", 300.88m, Category.Meals, new DateOnly(2025, 3, 18));
+        InMemoryExpenseRepository inMemoryExpenseRepository = new InMemoryExpenseRepository();
+        inMemoryExpenseRepository.Add(expense);
+
+        ReportService reportService = new ReportService(inMemoryExpenseRepository);
+
+        // Act & Assert:
+        Assert.Throws<ArgumentOutOfRangeException>(() => reportService.CheckBudget(Category.Meals, 0, 2025, 3));
+        Assert.Throws<ArgumentOutOfRangeException>(() => reportService.CheckBudget(Category.Meals, -0.01m, 2025, 3)); 
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     [Test]
     public void Submit_ValidExpense_IsPending()
     {
