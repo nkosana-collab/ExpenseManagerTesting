@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ExpenseManager.Cli")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+86557984d845913fa34e491c7546aff2d36fc75f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f9768c95d25aff08ff58c656b1c04929b7fae4f6")]
 [assembly: System.Reflection.AssemblyProductAttribute("ExpenseManager.Cli")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ExpenseManager.Cli")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

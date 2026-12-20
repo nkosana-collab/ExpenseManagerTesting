@@ -9,3 +9,15 @@
 /home/prince/Desktop/ExpenseManager/src/ExpenseManager.Core/obj/Debug/net8.0/refint/ExpenseManager.Core.dll
 /home/prince/Desktop/ExpenseManager/src/ExpenseManager.Core/obj/Debug/net8.0/ExpenseManager.Core.pdb
 /home/prince/Desktop/ExpenseManager/src/ExpenseManager.Core/obj/Debug/net8.0/ref/ExpenseManager.Core.dll
+/home/prince/Desktop/ExpenseManagerTesting/src/ExpenseManager.Core/bin/Debug/net8.0/ExpenseManager.Core.deps.json
+/home/prince/Desktop/ExpenseManagerTesting/src/ExpenseManager.Core/bin/Debug/net8.0/ExpenseManager.Core.dll
+/home/prince/Desktop/ExpenseManagerTesting/src/ExpenseManager.Core/bin/Debug/net8.0/ExpenseManager.Core.pdb
+/home/prince/Desktop/ExpenseManagerTesting/src/ExpenseManager.Core/obj/Debug/net8.0/ExpenseManager.Core.GeneratedMSBuildEditorConfig.editorconfig
+/home/prince/Desktop/ExpenseManagerTesting/src/ExpenseManager.Core/obj/Debug/net8.0/ExpenseManager.Core.AssemblyInfoInputs.cache
+/home/prince/Desktop/ExpenseManagerTesting/src/ExpenseManager.Core/obj/Debug/net8.0/ExpenseManager.Core.AssemblyInfo.cs
+/home/prince/Desktop/ExpenseManagerTesting/src/ExpenseManager.Core/obj/Debug/net8.0/ExpenseManager.Core.csproj.CoreCompileInputs.cache
+/home/prince/Desktop/ExpenseManagerTesting/src/ExpenseManager.Core/obj/Debug/net8.0/ExpenseManager.Core.sourcelink.json
+/home/prince/Desktop/ExpenseManagerTesting/src/ExpenseManager.Core/obj/Debug/net8.0/ExpenseManager.Core.dll
+/home/prince/Desktop/ExpenseManagerTesting/src/ExpenseManager.Core/obj/Debug/net8.0/refint/ExpenseManager.Core.dll
+/home/prince/Desktop/ExpenseManagerTesting/src/ExpenseManager.Core/obj/Debug/net8.0/ExpenseManager.Core.pdb
+/home/prince/Desktop/ExpenseManagerTesting/src/ExpenseManager.Core/obj/Debug/net8.0/ref/ExpenseManager.Core.dll

@@ -14,10 +14,12 @@ public interface IExpenseRepository
 public class InMemoryExpenseRepository : IExpenseRepository
 {
     protected List<Expense> Items = new();
+    private int NextId {get; set;} = 1;
 
     public virtual Expense Add(Expense expense)
     {
-        expense.Id = Items.Count + 1;
+        expense.Id = NextId;
+        NextId += 1;
         Items.Add(expense);
         return expense;
     }
@@ -52,6 +54,12 @@ public class JsonExpenseRepository : InMemoryExpenseRepository
         var added = base.Add(expense);
         Save();
         return added;
+    }
+
+    public override void Update(Expense expense)
+    {
+        base.Update(expense);
+        Save();
     }
 
     public override bool Delete(int id)

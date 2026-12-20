@@ -91,4 +91,69 @@ public class PersistenceTests
         // Assert:
         Assert.That(jsonExpenseRepository.GetById(3)?.Description, Is.EqualTo("Ring"));
     }
+
+
+    [Test]
+    public void CSVHeadersAreCorrect()
+    {
+        // Arrange:
+        JsonExpenseRepository jsonExpenseRepository = new JsonExpenseRepository(_path);
+        jsonExpenseRepository.Add(new Expense{Description = "Combo", Amount = 210.11m});
+        ReportService reportService = new ReportService(jsonExpenseRepository);
+
+        // Act:
+        string CSV = reportService.ExportCsv();
+        string[] csvStirngs = CSV.Split("\n");
+
+        // Assert:
+        Assert.That(csvStirngs[0], Is.EqualTo("Id,Date,Category,Description,Amount,Status"));
+    }
+
+
+    [Test]
+    public void CorrectCSVDateAndAmountFormats()
+    {
+        // Arrange:
+        JsonExpenseRepository jsonExpenseRepository = new JsonExpenseRepository(_path);
+        jsonExpenseRepository.Add(new Expense{
+            Description = "HairCut", 
+            Date = new DateOnly(2026, 5, 11),
+            Category = Category.Software,
+            Amount = 49.99m,
+            Status = ExpenseStatus.Pending});
+
+        ReportService reportService = new ReportService(jsonExpenseRepository);
+
+        // Act:
+        string CSV = reportService.ExportCsv();
+        string[] CsvArray = CSV.Split("\n");
+        string row = CsvArray[1];
+
+        // Assert:
+        Assert.That(row.Split(",")[1], Is.EqualTo("2026-05-11"));
+        Assert.That(row.Split(",")[4], Is.EqualTo("49.99"));
+    }
+
+    [Test]
+    public void DescriptionContainsQuatations()
+    {
+        // Arrange:
+        JsonExpenseRepository jsonExpenseRepository = new JsonExpenseRepository(_path);
+        jsonExpenseRepository.Add(new Expense{
+            Description = "HairCut", 
+            Date = new DateOnly(2026, 5, 11),
+            Category = Category.Software,
+            Amount = 49.99m,
+            Status = ExpenseStatus.Pending});
+
+        ReportService reportService = new ReportService(jsonExpenseRepository);
+
+        // Act:
+        string CSV = reportService.ExportCsv();
+        string[] CsvArray = CSV.Split("\n");
+        string row = CsvArray[1];
+
+        // Assert:
+        Assert.That(row.Split(",")[3], Is.EqualTo("HairCut"));
+    }
 }

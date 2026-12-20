@@ -13,28 +13,28 @@ public class ReportService
         _repository.GetAll().Where(e => e.Status != ExpenseStatus.Rejected);
 
     private IEnumerable<Expense> InMonth(int year, int month) =>
-        Counted().Where(e => e.Date.Month == month);
+        Counted().Where(e => e.Date.Month == month && e.Date.Year == year);
 
     public decimal MonthlyTotal(int year, int month) => InMonth(year, month).Sum(e => e.Amount);
 
     public decimal MonthlyAverage(int year, int month)
     {
         var items = InMonth(year, month).ToList();
-        return items.Count == 0 ? 0m : Math.Round(items.Average(e => e.Amount), 2);
+        return items.Count == 0 ? 0m : Math.Round(items.Average(e => e.Amount), 2, MidpointRounding.ToPositiveInfinity);
     }
 
     public IReadOnlyList<CategoryTotal> TotalsByCategory(int year, int month) =>
         InMonth(year, month)
             .GroupBy(e => e.Category)
             .Select(g => new CategoryTotal(g.Key, g.Sum(e => e.Amount)))
-            .OrderBy(t => t.Total)
+            .OrderByDescending(t => t.Total)
             .ToList();
 
     public BudgetStatus CheckBudget(Category category, decimal limit, int year, int month)
     {
         if (limit <= 0) throw new ArgumentOutOfRangeException(nameof(limit));
         var spent = InMonth(year, month).Where(e => e.Category == category).Sum(e => e.Amount);
-        if (spent >= limit) return BudgetStatus.Exceeded;
+        if (spent > limit) return BudgetStatus.Exceeded;
         return spent >= limit * 0.8m ? BudgetStatus.Warning : BudgetStatus.Ok;
     }
 
